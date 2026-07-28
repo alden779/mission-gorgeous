@@ -192,14 +192,14 @@
       <button class="verdict-btn verdict-3" data-tier="3">Fix, gak ada obat!</button>
     </div>
     <div class="nav-row">
-      <button id="prevBtn">&larr; Sebelumnya</button>
-      <button id="nextBtn" disabled>Berikutnya &rarr;</button>
+      <button id="prevBtn">&larr; Next</button>
+      <button id="nextBtn" disabled>Previous &rarr;</button>
     </div>
   </div>
 
   <div id="doneView" class="card hidden">
-    <h2 class="stamp-h">Makasih Sudah Menilai</h2>
-    <p class="sub" id="doneMsg">Sedang mengirim hasil kamu...</p>
+    <h2 class="stamp-h">Verdict Submitted!</h2>
+    <p class="sub" id="doneMsg">about to sending your verdict...</p>
     <div class="gold-rule"></div>
     <div id="sendStatus"></div>
   </div>
@@ -324,8 +324,8 @@ async function finishSession(){
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify(payload)
     });
-    msgEl.textContent = 'Hasil penilaian kamu sudah tercatat.';
-    statusEl.innerHTML = '<div class="status-msg status-ok">Terima kasih sudah membantu menilai!</div>';
+    msgEl.textContent = 'Your answers are officially locked in.';
+    statusEl.innerHTML = '<div class="status-msg status-ok">Thanks for helping me out! 👀</div>';
   }catch(err){
     console.error(err);
     msgEl.textContent = 'Hasil belum terkirim.';
