@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Pretty is She?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,500;1,700&family=Special+Elite&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --curtain-1: #2A0A10;
+    --curtain-2: #4A0F18;
+    --curtain-3: #6B1220;
+    --spotlight: #FFE9BC;
+    --gold: #D4AF37;
+    --gold-dim: #8a7228;
+    --paper: #FFFDF8;
+    --ink: #241419;
+    --muted: #C9A9A0;
+    --tier1: #B96B7A;
+    --tier2: #C24A26;
+    --tier3: #A8841C;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Work Sans', sans-serif;
+    color: var(--spotlight);
+    background: var(--curtain-1);
+    position:relative;
+    overflow-x:hidden;
+    padding: 40px 18px 90px;
+  }
+  /* Curtain + spotlight backdrop */
+  body::before{
+    content:'';
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 520px 620px at 50% -8%, rgba(255,233,188,0.20), rgba(255,233,188,0) 60%),
+      repeating-linear-gradient(90deg, var(--curtain-2) 0 42px, var(--curtain-3) 42px 84px),
+      linear-gradient(180deg, var(--curtain-1) 0%, #17060a 100%);
+  }
+  body::after{
+    content:'';
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    box-shadow: inset 0 0 160px 40px rgba(0,0,0,0.65);
+  }
+
+  .stagehead{ position:relative; z-index:1; max-width:640px; margin:0 auto 8px; text-align:center; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:4px; text-transform:uppercase;
+    color: var(--gold); display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px;
+  }
+  .eyebrow::before, .eyebrow::after{ content:''; height:2px; width:90px; background: var(--gold-dim); }
+  h1.marquee{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:700;
+    font-size: clamp(34px, 7vw, 52px); line-height:1.05; margin:0 0 14px; color: var(--spotlight);
+    text-shadow: 0 2px 24px rgba(255,233,188,0.25);
+  }
+  .subtitle{ font-size:13.5px; color: var(--muted); line-height:1.7; max-width:440px; margin: 0 auto 30px; }
+
+  .wrap{ position:relative; z-index:1; max-width: 460px; margin: 0 auto; }
+
+  .card{
+    background: var(--paper); color: var(--ink); border-radius: 10px; padding: 28px 24px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(212,175,55,0.15);
+    position:relative;
+  }
+  .card::before{
+    content:''; position:absolute; top:8px; left:8px; right:8px; bottom:8px;
+    border:1px solid rgba(212,175,55,0.35); border-radius:6px; pointer-events:none;
+  }
+
+  h2.stamp-h{ font-family:'Fraunces', serif; font-weight:600; font-style:italic; font-size: 24px; margin: 0 0 8px; }
+  p.sub{ color:#6b5f57; font-size:13.5px; margin: 0 0 20px; line-height:1.6; }
+
+  .field{ margin-bottom: 16px; }
+  .field label{ display:block; font-size:11px; font-family:'JetBrains Mono',monospace; color:#9a8a2f; margin-bottom:5px; letter-spacing:1px; text-transform:uppercase; }
+  .field input{
+    width:100%; padding: 11px 13px; border:1px solid #e3d9c2; border-radius:6px;
+    font-family:'Work Sans'; font-size:14px; background:#fffdf6; color:var(--ink);
+  }
+  .field input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
+
+  .btn{
+    font-family:'Special Elite', monospace; letter-spacing:1px;
+    background: linear-gradient(180deg, #2c1a20, var(--ink));
+    color: var(--spotlight); border:1px solid rgba(212,175,55,0.5);
+    padding: 13px 20px; border-radius: 7px; cursor:pointer; font-size:14px;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .btn:hover{ transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+  .btn:disabled{ opacity:.4; cursor:default; transform:none; box-shadow:none; }
+  .btn.wide{ width:100%; }
+
+  /* progress dots */
+  .dots{ display:flex; justify-content:center; gap:7px; margin-bottom:18px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:#e3d9c2; transition: background .2s, transform .2s; }
+  .dot.done{ background: var(--gold); }
+  .dot.current{ transform: scale(1.4); background: var(--curtain-3); }
+
+  .stage-frame{
+    position:relative; max-width: 100%; margin: 0 auto 20px;
+    border-radius: 8px; overflow:hidden;
+    box-shadow: 0 20px 34px rgba(0,0,0,0.28);
+    border: 3px solid var(--paper);
+    outline: 1px solid rgba(212,175,55,0.5);
+  }
+  .stage-frame .imgbox{ width:100%; aspect-ratio: 4/5; overflow:hidden; background:#eee; }
+  .stage-frame img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .stage-frame .caption{
+    position:absolute; bottom:0; left:0; right:0; padding:10px 14px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.55), transparent);
+    color:#fff; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:1px;
+  }
+  .stamp-mark{
+    position:absolute; top:10px; right:10px;
+    font-family:'Special Elite', monospace; font-size: 12px;
+    padding: 6px 11px; border: 2.5px solid currentColor; border-radius: 4px;
+    transform: rotate(9deg); text-transform:uppercase;
+    background: rgba(255,253,248,0.88);
+  }
+
+  .verdicts{ display:flex; flex-direction:column; gap:10px; margin-bottom:6px; }
+  .verdict-btn{
+    font-family:'Special Elite', monospace; font-size: 14.5px; letter-spacing: .4px;
+    padding: 14px 16px; border-radius: 7px; border: 2px solid; background: #fffdf6; cursor:pointer;
+    text-align:left; transition: transform .08s, background .15s;
+  }
+  .verdict-btn:hover{ transform: translateX(2px); }
+  .verdict-btn:active{ transform: scale(0.97) rotate(-1deg); }
+  .verdict-1{ border-color: var(--tier1); color: var(--tier1); }
+  .verdict-1:hover{ background: #fbeff1; }
+  .verdict-2{ border-color: var(--tier2); color: var(--tier2); }
+  .verdict-2:hover{ background: #fcefe9; }
+  .verdict-3{ border-color: var(--tier3); color: var(--tier3); font-weight:600; }
+  .verdict-3:hover{ background: #fbf3dd; }
+
+  .nav-row{ display:flex; justify-content:space-between; margin-top: 18px; }
+  .nav-row button{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; background:none; border:1px solid #e3d9c2;
+    color:#8a7a6a; padding:8px 13px; border-radius:6px; cursor:pointer; letter-spacing:.5px;
+  }
+  .nav-row button:disabled{ opacity:.35; cursor:default; }
+
+  .status-msg{ font-size:13px; margin-top:14px; padding:11px; border-radius:6px; }
+  .status-ok{ background:#eaf3ea; color:#2f6b3a; }
+  .status-err{ background:#faeaea; color:#a33; }
+  .hidden{ display:none !important; }
+
+  .gold-rule{ height:1px; background: linear-gradient(90deg, transparent, var(--gold-dim), transparent); margin: 22px 0; }
+
+  @media (prefers-reduced-motion: no-preference){
+    .card{ animation: rise .5s ease both; }
+    @keyframes rise{ from{ opacity:0; transform: translateY(14px);} to{ opacity:1; transform:none; } }
+  }
+</style>
+</head>
+<body>
+
+<div class="stagehead">
+  <div class="eyebrow">Spill Your verdict</div>
+  <h1 class="marquee">How Pretty is She?</h1>
+  <p class="subtitle">Someone I know doesn’t believe she’s pretty, so I made this little questionnaire to get your honest POV. Help me fill it out, please!
+</p>
+</div>
+
+<div class="wrap">
+
+  <div id="introView" class="card">
+    <h2 class="stamp-h">Welcome, Judges!</h2>
+    <p class="sub">You’re about to judge <b id="introCount">0</b> photos. Be honest, No lying allowed!</p>
+    <div class="field">
+      <label>Your Name (optional)</label>
+      <input type="text" id="respName" placeholder="exp. Bahlil">
+    </div>
+    <button class="btn wide" id="startBtn">Lets Start</button>
+  </div>
+
+  <div id="ratingView" class="card hidden">
+    <div class="dots" id="dotsRow"></div>
+    <div class="stage-frame">
+      <div class="imgbox"><img id="currentPhoto" src=""></div>
+      <div class="caption" id="currentCaption"></div>
+      <div class="stamp-mark hidden" id="stampMark"></div>
+    </div>
+    <div class="verdicts">
+      <button class="verdict-btn verdict-1" data-tier="1">Cantiknya kelewatan</button>
+      <button class="verdict-btn verdict-2" data-tier="2">Gemes banget</button>
+      <button class="verdict-btn verdict-3" data-tier="3">Fix, gak ada obat!</button>
+    </div>
+    <div class="nav-row">
+      <button id="prevBtn">&larr; Sebelumnya</button>
+      <button id="nextBtn" disabled>Berikutnya &rarr;</button>
+    </div>
+  </div>
+
+  <div id="doneView" class="card hidden">
+    <h2 class="stamp-h">Makasih Sudah Menilai</h2>
+    <p class="sub" id="doneMsg">Sedang mengirim hasil kamu...</p>
+    <div class="gold-rule"></div>
+    <div id="sendStatus"></div>
+  </div>
+
+</div>
+
+<script>
+/* ====================== KONFIGURASI (edit di sini) ====================== */
+
+const PHOTOS = [
+  { file: 'photos/foto1.jpg', caption: 'Foto 1' },
+  { file: 'photos/foto2.jpg', caption: 'Foto 2' },
+  { file: 'photos/foto3.jpg', caption: 'Foto 3' },
+  { file: 'photos/foto4.jpg', caption: 'Foto 4' },
+  { file: 'photos/foto5.jpg', caption: 'Foto 5' },
+  { file: 'photos/foto6.jpg', caption: 'Foto 6' },
+];
+
+const APPS_SCRIPT_URL = 'TEMPEL_URL_WEB_APP_DI_SINI';
+
+/* =========================================================================== */
+
+const TIER_LABELS = {1:'Cantiknya kelewatan', 2:'Gemes banget', 3:'Fix, gak ada obat!'};
+const TIER_COLORS = {1:'var(--tier1)', 2:'var(--tier2)', 3:'var(--tier3)'};
+
+let ratings = {};
+let currentIndex = 0;
+let respondentName = '';
+
+document.getElementById('introCount').textContent = PHOTOS.length;
+
+function renderDots(){
+  const dotsRow = document.getElementById('dotsRow');
+  dotsRow.innerHTML = '';
+  PHOTOS.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    if(ratings[i]) d.classList.add('done');
+    if(i === currentIndex) d.classList.add('current');
+    dotsRow.appendChild(d);
+  });
+}
+
+document.getElementById('startBtn').onclick = () => {
+  respondentName = document.getElementById('respName').value.trim();
+  ratings = {};
+  currentIndex = 0;
+  document.getElementById('introView').classList.add('hidden');
+  document.getElementById('ratingView').classList.remove('hidden');
+  renderCurrentPhoto();
+};
+
+function renderCurrentPhoto(){
+  const p = PHOTOS[currentIndex];
+  document.getElementById('currentPhoto').src = p.file;
+  document.getElementById('currentCaption').textContent = p.caption;
+  renderDots();
+
+  const existing = ratings[currentIndex];
+  const stampEl = document.getElementById('stampMark');
+  if(existing){
+    stampEl.textContent = TIER_LABELS[existing];
+    stampEl.style.color = TIER_COLORS[existing];
+    stampEl.classList.remove('hidden');
+    document.getElementById('nextBtn').disabled = false;
+  }else{
+    stampEl.classList.add('hidden');
+    document.getElementById('nextBtn').disabled = true;
+  }
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').textContent = currentIndex === PHOTOS.length-1 ? 'Selesai →' : 'Berikutnya →';
+}
+
+document.querySelectorAll('.verdict-btn').forEach(btn => {
+  btn.onclick = () => {
+    ratings[currentIndex] = parseInt(btn.getAttribute('data-tier'));
+    renderCurrentPhoto();
+  };
+});
+
+document.getElementById('prevBtn').onclick = () => {
+  if(currentIndex > 0){ currentIndex--; renderCurrentPhoto(); }
+};
+
+document.getElementById('nextBtn').onclick = () => {
+  if(currentIndex < PHOTOS.length - 1){
+    currentIndex++;
+    renderCurrentPhoto();
+  }else{
+    finishSession();
+  }
+};
+
+async function finishSession(){
+  document.getElementById('ratingView').classList.add('hidden');
+  document.getElementById('doneView').classList.remove('hidden');
+
+  const answers = PHOTOS.map((p, i) => ({
+    foto: p.caption,
+    pilihan: TIER_LABELS[ratings[i]] || ''
+  }));
+
+  const payload = {
+    nama: respondentName || 'Anonim',
+    waktu: new Date().toISOString(),
+    jawaban: answers
+  };
+
+  const statusEl = document.getElementById('sendStatus');
+  const msgEl = document.getElementById('doneMsg');
+
+  if(APPS_SCRIPT_URL.includes('TEMPEL_URL_WEB_APP')){
+    msgEl.textContent = 'Hasil belum terkirim.';
+    statusEl.innerHTML = '<div class="status-msg status-err">APPS_SCRIPT_URL belum diisi di kode. Selesaikan setup Google Apps Script dulu.</div>';
+    return;
+  }
+
+  try{
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+    msgEl.textContent = 'Hasil penilaian kamu sudah tercatat.';
+    statusEl.innerHTML = '<div class="status-msg status-ok">Terima kasih sudah membantu menilai!</div>';
+  }catch(err){
+    console.error(err);
+    msgEl.textContent = 'Hasil belum terkirim.';
+    statusEl.innerHTML = '<div class="status-msg status-err">Gagal mengirim, cek koneksi internet lalu refresh halaman.</div>';
+  }
+}
+</script>
+</body>
+</html>
