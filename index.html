@@ -192,7 +192,7 @@
       <button class="verdict-btn verdict-3" data-tier="3">Fix, gak ada obat!</button>
     </div>
     <div class="nav-row">
-      <button id="prevBtn">&larr; Next</button>
+      <button id="prevBtn">&larr; Previous</button>
       <button id="nextBtn" disabled>Previous &rarr;</button>
     </div>
   </div>
@@ -270,7 +270,7 @@ function renderCurrentPhoto(){
     document.getElementById('nextBtn').disabled = true;
   }
   document.getElementById('prevBtn').disabled = currentIndex === 0;
-  document.getElementById('nextBtn').textContent = currentIndex === PHOTOS.length-1 ? 'Selesai →' : 'Berikutnya →';
+  document.getElementById('nextBtn').textContent = currentIndex === PHOTOS.length-1 ? 'Finish →' : 'Next →';
 }
 
 document.querySelectorAll('.verdict-btn').forEach(btn => {
